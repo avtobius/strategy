@@ -114,6 +114,7 @@ details{font-size:14px}details summary{cursor:pointer;opacity:.8}
 <div id="menu" class="screen">
  <div class="sheet col">
   <div><h1>Строй</h1><p class="sub">Собери своих солдат, нарисуй их на поле и разбей соперника.</p></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin:-6px 0 -4px"><span style="font-size:13px;opacity:.7">Язык / Language</span><button data-lang="ru" style="padding:3px 9px;font-size:13px">Русский</button><button data-lang="en" style="padding:3px 9px;font-size:13px">English</button></div>
   <div><div class="lbl">Ваше имя</div><input id="nameIn" maxlength="16" placeholder="Командир" style="width:100%"></div>
   <button id="bHost" class="primary big">Создать лобби</button>
   <div class="row"><input id="codeIn" maxlength="6" placeholder="Код лобби" style="flex:1;text-transform:uppercase;letter-spacing:.12em"><button id="bJoin" class="big">Войти</button></div>
@@ -241,6 +242,114 @@ details{font-size:14px}details summary{cursor:pointer;opacity:.8}
 <div id="toast" class="hidden"></div>
 
 <script>
+/* ================= язык / language ================= */
+let LANG=(()=>{try{const v=localStorage.getItem('stroy_lang');if(v)return v;}catch(e){}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en';})();
+const EN={
+'Строй':'Stroy','Собери своих солдат, нарисуй их на поле и разбей соперника.':'Build your soldiers, paint them onto the field and crush your rivals.',
+'Ваше имя':'Your name','Создать лобби':'Create lobby','Войти':'Join','Бой против ИИ':'Battle vs AI','Лобби':'Lobby','Код для игроков (до 3 человек)':'Code for players (up to 3)','Копировать':'Copy',
+'Очки на армию':'Points per army','Размер карты':'Map size','Маленькая':'Small','Средняя':'Medium','Большая':'Large','Огромная':'Huge','Гигантская':'Giant','Эпическая':'Epic',
+'Туман войны':'Fog of war','видно только то, что рядом с вашими бойцами':'you only see what is near your soldiers','В арсенал':'To the armory','Выйти':'Leave',
+'Солдаты':'Soldiers','Герб и цвет':'Arms & colors','На поле →':'To the field →','Шаблоны':'Templates','Новый':'New','Копия':'Copy','Удалить':'Delete','Цена бойца':'Cost per soldier',
+'Цвет армии (одежда)':'Army color (clothes)','Поле щита':'Shield field','Второй цвет':'Second color','Деление':'Division','Фигура':'Charge','Цвет фигуры':'Charge color','Случайный герб':'Random arms',
+'Пауза':'Pause','Расстановка':'Deployment','ЛКМ':'LMB','— поставить бойца,':'— place a soldier,','тяни':'drag','— линия бойцов':'— a line of soldiers','Шеренги':'Ranks',
+'— сколько рядов рисует протяжка':'— how many rows a drag paints','ПКМ':'RMB','— стереть бойцов под курсором':'— erase soldiers under the cursor','Колесо':'Wheel','— зум,':'— zoom,',
+'/ средняя кнопка — камера':'/ middle button — camera','— меню и выход':'— menu and exit','ЛКМ рамкой':'LMB box','— выделить бойцов,':'— select soldiers,','клик':'click','— одного,':'— one,',
+'двойной клик':'double click','— весь отряд,':'— whole squad,','— добавить':'— add','ПКМ по земле':'RMB on ground','— идти туда,':'— move there,','по врагу':'on an enemy','— атаковать':'— attack',
+'Тяни ПКМ':'Drag RMB','— нарисовать линию, по которой встать':'— draw a line to form up on','— отряд,':'— squad,','— все':'— all','— держать позицию,':'— hold position,','— в атаку':'— charge',
+'средняя кнопка':'middle button','— камера':'— camera','Держать (H)':'Hold (H)','В атаку (C)':'Charge (C)','очков осталось':'points left','Ластик':'Eraser','Очистить':'Clear','Готов':'Ready',
+'Арсенал':'Armory','Победа':'Victory','Ещё бой':'Another battle','Осмотреть поле':'Inspect the field','В меню':'To menu','Меню':'Menu','Продолжить':'Resume','Выйти в главное меню':'Quit to main menu',
+'Esc — открыть или закрыть это меню':'Esc — open or close this menu','Командир':'Commander','Код лобби':'Lobby code','Скрыть':'Hide',
+'Без шлема':'No helmet','Стёганая шапка':'Padded cap','Капеллина':'Kettle hat','Шлем с наносником':'Nasal helmet','Топфхельм':'Great helm','Бацинет с забралом':'Visored bascinet','Шишак':'Spangenhelm','Барбют':'Barbute','Салад с бувигером':'Sallet with bevor',
+'Без капюшона':'No coif','Кольчужный капюшон':'Mail coif','Стёганый подшлемник':'Padded coif',
+'Рубаха':'Tunic','Стёганка':'Gambeson','Кольчуга с сюрко':'Mail with surcoat','Чешуйчатый доспех':'Scale armor','Бригантина':'Brigandine','Ламеллярный доспех':'Lamellar armor','Кожаный доспех':'Leather armor','Гербовый табард':'Heraldic tabard','Латная кираса':'Plate cuirass',
+'Без наплечников':'No pauldrons','Кожаные':'Leather','Стальные':'Steel','Меховая накидка':'Fur mantle',
+'Меч':'Sword','Топор':'Axe','Булава':'Mace','Копьё':'Spear','Пика':'Pike','Двуручный меч':'Two-handed sword','Кинжал':'Dagger','Сабля':'Sabre','Шпага':'Rapier','Фальшион':'Falchion','Клевец':'War pick','Алебарда':'Halberd','Боевой цеп':'Flail','Арбалет':'Crossbow','Кавалерийское копьё':'Lance',
+'Полуторный меч':'Longsword','Эсток':'Estoc','Моргенштерн':'Morning star','Дубина':'Club','Боевой молот':'Maul','Глефа':'Glaive','Бердыш':'Bardiche','Дротики':'Javelins','Лук':'Bow',
+'Рубящий':'Slash','Обратный удар':'Backhand','Удар сверху':'Overhead','Укол':'Thrust','Быстрый удар':'Quick strike','Укол сверху':'High thrust','Удар щитом':'Shield bash','Удар щитом!':'Shield bash!','Зацеп щита':'Shield hook','Зацеп!':'Hooked!','Выстрел':'Shot',
+'Натиск':'Charge','Натиск!':'Charge!','Финт':'Feint','Финт!':'Feint!','Подсечка':'Leg sweep','Подсечка!':'Sweep!','С разворота':'Spinning strike','С разворота!':'Spin!','Навершием':'Pommel strike','Навершием!':'Pommel!','Двойной':'Double strike','Двойной!':'Double!',
+'Глубокий выпад':'Deep lunge','Выпад!':'Lunge!','Снизу вверх':'Rising cut','В полмеча':'Half-sword','В полмеча!':'Half-sword!','Толчок древком':'Haft shove','Толчок!':'Shove!','В прыжке':'Leaping strike','В прыжке!':'Leap!','Выбить оружие':'Disarm','Выбить!':'Disarm!',
+'Без щита':'No shield','Круглый':'Round','Каплевидный':'Kite','Треугольный':'Heater','Павеза':'Pavise','Баклер':'Buckler','Овальный':'Oval','Щит с вырезом':'Bouche shield','Кулаки':'Fists',
+'Пешком':'On foot','Верховая лошадь':'Riding horse','Боевой конь в попоне':'Barded destrier','Курсер':'Courser',
+'Шлем':'Helmet','Капюшон':'Coif','Торс':'Torso','Плечи':'Shoulders','Оружие':'Weapon','Запасное':'Sidearm','Нет':'None','Щит':'Shield','Конь':'Horse',
+'Ополченец':'Militiaman','Мечник':'Swordsman','Пикинёр':'Pikeman','Хускарл':'Huscarl','Пеший рыцарь':'Foot knight','Лучник':'Archer','Конный рыцарь':'Mounted knight','Солдат':'Soldier',
+'Конный лучник':'Horse archer','Сабельщик':'Sabreman','Алебардист':'Halberdier','Арбалетчик':'Crossbowman','Дуэлянт':'Duelist','Цепник':'Flailman','Глефоносец':'Glaiveman','Застрельщик':'Skirmisher','Латник':'Man-at-arms','Бердышник':'Bardicheman','Фехтовальщик':'Fencer','Новый солдат':'New soldier',
+'Без деления':'Plain','Рассечённый':'Per pale','Пересечённый':'Per fess','Четверочастный':'Quarterly','Перевязь':'Bend','Скошенный':'Per bend','Стропило':'Chevron','Крест':'Cross','Андреевский крест':'Saltire','Кайма':'Bordure','Пояс':'Fess',
+'Новый командир':'New commander','Стреляй!':'Loose!','В атаку!':'Charge!','За мной, строем!':'Follow me, in formation!','Разворот к врагу!':'Face the enemy!','Пересилил!':'Overpowered!','Встречный!':'Stop-hit!','Контратака!':'Riposte!','Обезоружил!':'Disarmed!',
+'Увёл!':'Deflected!','Вырвал!':'Wrenched away!','Поймал!':'Caught!','Сблизился!':'Closed in!','Соскользнул!':'Glanced off!','Сцепились!':'Bind!','Перепрыгнул!':'Jumped over!','Кувырок!':'Roll!','Упор!':'Braced!','Упёрся!':'Held firm!','Конь пал!':'Horse down!','Командир пал!':'Commander down!',
+'Не больше 32 отрядов — сотрите лишние или продолжите старый.':'No more than 32 squads — erase some or continue an old one.',
+'соперник':'rival','ИИ':'AI','против':'vs','Разбит':'Routed','без командира':'no commander','идёт строем':'marching','в атаке':'attacking','держит':'holding','Битва':'Battle','Битва окончена':'Battle over','Дальше':'Continue',
+'Поражение':'Defeat','Ничья':'Draw','Реванш':'Rematch','Отменить':'Cancel','Ждём остальных…':'Waiting for the others…','Ждём соперника…':'Waiting for the rival…','Остальные расставляют':'Others are deploying','Соперник расставляет':'Rival is deploying',
+'Расстановка — рисуйте бойцов':'Deployment — paint your soldiers','туман войны':'fog of war','Против ИИ:':'Vs AI:','очков':'points','карта':'map','1 соперник':'1 rival','2 соперника — каждый за себя':'2 rivals — free-for-all','3 соперника — каждый за себя':'3 rivals — free-for-all',
+'Всадник: быстрый, с разгона бьёт «натиском» и топчет пехоту. Копья, пики и алебарды для коня опасны; если коня убьют, всадник продолжит бой пешим.':'Rider: fast, charges with a running “Charge!” and tramples infantry. Spears, pikes and halberds are dangerous for the horse; if the horse is killed the rider fights on foot.',
+'Кавалерийское копьё по-настоящему работает только верхом.':'A lance only really works on horseback.','Вплотную и без стрел достаёт запасное оружие.':'Up close or out of ammo, draws the sidearm.','Без запасного оружия вплотную бьёт кулаками.':'Without a sidearm, fights with fists up close.',
+'Двуручное оружие — щит не взять.':'Two-handed weapon — no shield.','Вплотную длинным оружием бить плохо — достанет запасное.':'A long weapon is poor up close — will draw the sidearm.','Вплотную длинным оружием бить плохо, а запасного нет.':'A long weapon is poor up close, and there is no sidearm.',
+'Павеза почти не пропускает стрелы, но тяжёлая.':'A pavise stops almost all arrows, but it is heavy.','Хорошо пробивает щиты.':'Good at breaking shields.','Тяжело экипирован: медленно ходит и замахивается.':'Heavily equipped: walks and swings slowly.',
+'Броня головы':'Head armor','Броня тела':'Body armor','Вес':'Weight','Скорость':'Speed','Урон':'Damage','Дальность':'Reach','Парирование':'Parry','нет':'none',
+'ExpressTURN подключён — соединение пройдёт и через строгие роутеры.':'ExpressTURN connected — works even behind strict routers.','ExpressTURN не задан — работает только прямое соединение.':'ExpressTURN not set — only direct connections work.',
+'Сетевая игра не ставится на паузу. Если выйти, соперник получит победу.':'Online games cannot be paused. If you leave, your army is out.','Если выйти, лобби закроется для соперника.':'If you leave, the lobby closes for the others.','Бой на паузе.':'Battle paused.',
+'Игрок':'Player','Хост вышел из игры':'The host left the game','Хост вышел из игры.':'The host left the game.','Сетевая библиотека не загрузилась — нужен интернет. Бой против ИИ работает без него.':'The network library did not load — an internet connection is needed. Battle vs AI works offline.',
+'Создаю лобби…':'Creating lobby…','Введите код из 6 символов.':'Enter the 6-character code.','Подключаюсь…':'Connecting…','Не удаётся соединиться. Проверьте код.':'Cannot connect. Check the code.','Лобби с таким кодом не найдено.':'No lobby with that code.','Код скопирован':'Code copied',
+'включён':'on','выключен':'off','хост':'host','игрок':'player','бот':'bot','подключается…':'connecting…','свободно':'free','Убрать ИИ':'Remove AI','+ ИИ':'+ AI','Каждый за себя — победит последняя армия.':'Free-for-all — the last army standing wins.',
+'Отправьте код друзьям (до 3 человек) или добавьте ИИ.':'Send the code to friends (up to 3) or add AI.','Ждём, пока хост начнёт.':'Waiting for the host to start.','Гость':'Guest','Лобби заполнено или бой уже начался.':'The lobby is full or the battle has already started.',
+'Ожидание игроков…':'Waiting for players…','Ожидание соперника…':'Waiting for the rival…','Цвет вашей армии совпал с другим игроком — в этом бою он заменён':'Your army color matched another player — it was changed for this battle','Бой':'Battle','В бой!':'To battle!',
+'Каждый за себя:':'Free-for-all:','Цвет вашей армии совпал с соперником — в этом бою он заменён':'Your army color matched your rival — it was changed for this battle','Соперник вышел из игры':'Your rival left the game','Соперник отключился':'Rival disconnected',
+'ваша армия разбита':'your army was destroyed','Скорость игры':'Game speed','Язык':'Language'
+};
+const capF=s=>s.charAt(0).toUpperCase()+s.slice(1),lowF=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const EN_RX=[
+ [/^ИИ (\d)$/,(m,a)=>'AI '+a],
+ [/^(\d+)к$/,(m,a)=>a+'k'],
+ [/^Зона: (.*?)( \(ИИ\))? — расстановку не видно$/,(m,n,b)=>`Zone: ${Lx(n)}${b?' (AI)':''} — deployment hidden`],
+ [/^Зона (.*)$/,(m,n)=>`Zone: ${Lx(n)}`],
+ [/^(\d+)\/(\d+) · (.+?)( · выбрано (\d+))?$/,(m,a,b,c,d,e)=>`${a}/${b} · ${Lx(c)}${d?` · ${e} selected`:''}`],
+ [/^(Поражение|Победа|Ничья) — победил (.*)$/,(m,a,b)=>`${Lx(a)} — winner: ${Lx(b)}`],
+ [/^(Поражение|Победа|Ничья) — ваша армия разбита$/,(m,a)=>`${Lx(a)} — your army was destroyed`],
+ [/^Бой длился (\d+) с · сражено врагов: (\d+) · ваши потери: (\d+) из (\d+)$/,(m,a,b,c,d)=>`Battle lasted ${a} s · enemies slain: ${b} · your losses: ${c} of ${d}`],
+ [/^Готовы (\d+) из (\d+)$/,(m,a,b)=>`Ready: ${a} of ${b}`],
+ [/^(\d+) бойцов$/,(m,a)=>`${a} soldiers`],
+ [/^Около (\d+) бойцов на армию( — на слабом компьютере может подтормаживать)?$/,(m,a,b)=>`About ${a} soldiers per army${b?' — may lag on a weak computer':''}`],
+ [/^Стреляет на (\d+), в запасе (\d+) (болтов|дротика|стрел)(.*)\.$/,(m,a,b,c,d)=>`Shoots up to ${a}, carries ${b} ${c==='болтов'?'bolts':c==='дротика'?'javelins':'arrows'}${c==='болтов'?', reloads slowly, hits hard and pierces armor':c==='дротика'?': hit hard at short range, can be used with a shield':''}.`],
+ [/^(.+) пробивает броню\.$/,(m,a)=>`${Lx(a)} pierces armor.`],
+ [/^(\d+) оч\.$/,(m,a)=>`${a} pts`],
+ [/^(\d+) очков$/,(m,a)=>`${a} points`],
+ [/^броня \+(\d+)%$/,(m,a)=>`armor +${a}%`],[/^блок (\d+)%$/,(m,a)=>`block ${a}%`],[/^дальность (\d+)$/,(m,a)=>`reach ${a}`],[/^урон (\d+)–(\d+)$/,(m,a,b)=>`damage ${a}–${b}`],[/^скорость (\d+)$/,(m,a)=>`speed ${a}`],
+ [/^конь (\d+) ОЗ(, попона (\d+)%)?$/,(m,a,b,c)=>`horse ${a} HP${b?`, barding ${c}%`:''}`],[/^([\d.]+) кг$/,(m,a)=>`${a} kg`],
+ [/^(.+) вышел из игры$/,(m,a)=>`${Lx(a)} left the game`],
+ [/^Код: (.*)$/,(m,a)=>`Code: ${a}`],[/^Ошибка сети: (.*)$/,(m,a)=>`Network error: ${a}`],
+ [/^(.+) карта$/,(m,a)=>`${Lx(capF(a))} map`],
+ [/^Каждый за себя: (.+)$/,(m,a)=>`Free-for-all: ${a.split(', ').map(Lx).join(', ')}`],
+ [/^(.+) против (.+)$/,(m,a,b)=>`${Lx(a)} vs ${Lx(b)}`],
+ [/^(.+) \(вы\)$/,(m,a)=>`${Lx(a)} (you)`],
+ [/^(.+?) (\d+)$/,(m,a,b)=>{const t=Lx(a);return t===a?m:t+' '+b;}],   // «Мечник 2» → «Swordsman 2»
+];
+function Lx(s){
+ if(LANG!=='en'||typeof s!=='string'||!/[А-Яа-яЁё]/.test(s))return s;
+ const k=s.trim();if(!k)return s;
+ let r=EN[k];
+ if(r===undefined&&EN[capF(k)]!==undefined&&k===lowF(k))r=lowF(EN[capF(k)]);           // «меч» → «sword»
+ if(r===undefined)for(const[re,f]of EN_RX)if(re.test(k)){r=k.replace(re,f);break;}
+ if(r===undefined&&k.includes(' · '))r=k.split(' · ').map(Lx).join(' · ');
+ return r===undefined?s:s.replace(k,r);
+}
+// перевод интерфейса: каждый текстовый узел помнит русский оригинал
+function trText(n,back){
+ if(back){if(n.__en!==undefined&&n.nodeValue===n.__en)n.nodeValue=n.__ru;n.__en=undefined;return;}
+ const cur=n.nodeValue;if(n.__en!==undefined&&cur===n.__en)return;
+ const t=Lx(cur);if(t!==cur){n.__ru=cur;n.__en=t;n.nodeValue=t;}else n.__en=undefined;
+}
+function trAttrs(el,back){for(const a of['placeholder','title']){if(!el.hasAttribute||!el.hasAttribute(a))continue;el.__ra=el.__ra||{};const v=el.getAttribute(a);
+ if(back){if(el.__ra[a]&&v===el.__ra[a].en)el.setAttribute(a,el.__ra[a].ru);continue;}if(el.__ra[a]&&v===el.__ra[a].en)continue;const t=Lx(v);if(t!==v){el.__ra[a]={ru:v,en:t};el.setAttribute(a,t);}}}
+function trTree(root,back){if(!root)return;if(root.nodeType===3){trText(root,back);return;}if(root.nodeType!==1)return;if(root.tagName==='SCRIPT'||root.tagName==='STYLE')return;
+ trAttrs(root,back);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+ while((n=w.nextNode())){if(n.nodeType===3){const p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;trText(n,back);}else trAttrs(n,back);}}
+const trObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')trText(m.target);else for(const n of m.addedNodes)trTree(n);}});
+function applyLang(){
+ const en=LANG==='en';document.documentElement.lang=en?'en':'ru';document.title=en?'Stroy':'Строй';
+ trTree(document.body,!en);if(en)trObs.observe(document.body,{childList:true,subtree:true,characterData:true});else trObs.disconnect();
+ for(const b of document.querySelectorAll('[data-lang]'))b.classList.toggle('on',b.dataset.lang===LANG);
+}
+function setLang(l){LANG=l;try{localStorage.setItem('stroy_lang',l);}catch(e){}if(window.__renTpls)window.__renTpls();applyLang();}
+
 {
 /* ===== ExpressTURN (бесплатный тариф): данные из панели expressturn.com ===== */
 const EXPRESSTURN_USER='000000002107680168';
@@ -1484,7 +1593,7 @@ function drawCape(u,rot){ // плащ командира: герб армии и
  ctx.strokeStyle=her.second;ctx.lineWidth=2;P();ctx.stroke();ctx.restore();
  ctx.strokeStyle=sel?'#f2d98a':INK;ctx.lineWidth=sel?1.8:OL;P();ctx.stroke();
 }
-function floatText(x,y,t){if(silent||cam.zoom<0.55)return;floats.push({x,y,t,age:0});if(floats.length>40)floats.shift();}
+function floatText(x,y,t){if(silent||cam.zoom<0.55)return;floats.push({x,y,t:Lx(t),age:0});if(floats.length>40)floats.shift();}
 function updateEffects(dt){for(const k of inks)k.t+=dt||1/60;for(let i=inks.length-1;i>=0;i--)if(inks[i].t>0.28)inks.splice(i,1);for(const f of floats)f.age+=dt||1/60;for(let i=floats.length-1;i>=0;i--)if(floats[i].age>1.1)floats.splice(i,1);for(const p of pings)p.t+=dt||1/60;for(let i=pings.length-1;i>=0;i--)if(pings[i].t>0.6)pings.splice(i,1);for(const f of effects){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=0.88;f.vy*=0.88;}effects=effects.filter(f=>f.t<f.life);}
 
 /* ================= позы и отрисовка бойца ================= */
@@ -1904,7 +2013,7 @@ function render(){
   for(let t=0;t<NT;t++){const zr=zoneOf(t),me=t===myTeam;ctx.fillStyle=me?'rgba(235,225,200,.07)':'rgba(20,15,10,.28)';ctx.fillRect(zr.x0,zr.y0,zr.x1-zr.x0,zr.y1-zr.y0);
    ctx.setLineDash([14/z,10/z]);ctx.lineWidth=2/z;ctx.strokeStyle=me?'rgba(235,225,200,.55)':'rgba(200,120,100,.4)';ctx.strokeRect(zr.x0+2,zr.y0+2,zr.x1-zr.x0-4,zr.y1-zr.y0-4);ctx.setLineDash([]);
    if(!me){ctx.save();const lx=(zr.x0+zr.x1)/2,ly=zr.back>0?zr.y0+40:zr.y1-40;ctx.translate(lx,ly);if(flip())ctx.rotate(Math.PI);ctx.scale(1/z,1/z);ctx.font='15px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(235,225,200,.8)';
-    ctx.fillText(net.mode==='net'?`Зона: ${net.names[t]||'соперник'}${net.bots&&net.bots[t]?' (ИИ)':''} — расстановку не видно`:`Зона ${net.names[t]||'ИИ'}`,0,0);ctx.restore();}}
+    ctx.fillText(Lx(net.mode==='net'?`Зона: ${net.names[t]||'соперник'}${net.bots&&net.bots[t]?' (ИИ)':''} — расстановку не видно`:`Зона ${net.names[t]||'ИИ'}`),0,0);ctx.restore();}}
   if(fogActive()&&(visFrame++)%3===0)stampVision();
   if(net.mode==='local')aiPlaces.forEach((ap,t)=>{if(!ap||t===myTeam)return;for(const a of ap.units){const pu={ti:a[0],x:a[2],y:a[3]};if(vis(pu)&&seenPos(pu.x,pu.y))drawPlacedUnit(pu,t);}});
   for(const pu of place.units)if(vis(pu))drawPlacedUnit(pu,myTeam);
@@ -2118,8 +2227,13 @@ const myName=()=>($('nameIn').value.trim()||'Командир').slice(0,16);
 
 /* ================= арсенал ================= */
 let myTplsEdit=[],myHer=null,curTpl=0,curSlot='helmet';
+function renameDefaultTpls(){const REV={};for(const k in EN)REV[EN[k]]=k;let ch=false;
+ for(const t of myTplsEdit){if(LANG==='en'&&EN[t.name]!==undefined&&/[А-Яа-яЁё]/.test(t.name)){t.name=EN[t.name];ch=true;}else if(LANG==='ru'&&REV[t.name]!==undefined&&!/[А-Яа-яЁё]/.test(t.name)){t.name=REV[t.name];ch=true;}}
+ if(ch&&myTplsEdit.length){saveArmory();if(!$('armory').classList.contains('hidden'))renderArmory();}}
+window.__renTpls=renameDefaultTpls;
 function loadArmory(){
  try{const t=JSON.parse(store.get('stroy_tpls','null'));if(Array.isArray(t)&&t.length)myTplsEdit=t.map(fixTpl);}catch(e){}
+ setTimeout(renameDefaultTpls,0);
  if(!myTplsEdit.length)myTplsEdit=DEFAULT_TPLS.map(fixTpl);
  if(store.get('stroy_horse_added','')!=='1'){if(!myTplsEdit.some(t=>t.mount&&t.mount!=='none')&&myTplsEdit.length<8)myTplsEdit.push(fixTpl(DEFAULT_TPLS[6]));store.set('stroy_horse_added','1');store.set('stroy_tpls',JSON.stringify(myTplsEdit));}
  if(store.get('stroy_bow_added','')!=='1'){if(!myTplsEdit.some(t=>t.main==='bow')&&myTplsEdit.length<8)myTplsEdit.push(fixTpl(DEFAULT_TPLS[5]));store.set('stroy_bow_added','1');}
@@ -2147,10 +2261,10 @@ function goArmory(keepPlace){
 let armoryKeep=false;
 function tplNote(t){const m=WEAPONS[t.main];let s=[];
  if(t.mount&&t.mount!=='none')s.push('Всадник: быстрый, с разгона бьёт «натиском» и топчет пехоту. Копья, пики и алебарды для коня опасны; если коня убьют, всадник продолжит бой пешим.');else if(t.main==='lance')s.push('Кавалерийское копьё по-настоящему работает только верхом.');
- if(m.ranged)s.push(`Стреляет на ${m.reach}, в запасе ${m.ammo} ${t.main==='crossbow'?'болтов, долго перезаряжается, бьёт сильно и пробивает броню':t.main==='javelin'?'дротика: бьют тяжело и недалеко, можно со щитом':'стрел'}.`+(t.second!=='none'?' Вплотную и без стрел достаёт запасное оружие.':' Без запасного оружия вплотную бьёт кулаками.'));
+ if(m.ranged)s.push(`Стреляет на ${m.reach}, в запасе ${m.ammo} ${t.main==='crossbow'?'болтов, долго перезаряжается, бьёт сильно и пробивает броню':t.main==='javelin'?'дротика: бьют тяжело и недалеко, можно со щитом':'стрел'}.`+'');if(m.ranged)s.push(t.second!=='none'?'Вплотную и без стрел достаёт запасное оружие.':'Без запасного оружия вплотную бьёт кулаками.');
  if(m.two)s.push('Двуручное оружие — щит не взять.');if(m.minRange&&!m.ranged)s.push('Вплотную длинным оружием бить плохо'+(t.second!=='none'?' — достанет запасное.':', а запасного нет.'));
  if(m.pierce&&!m.ranged)s.push(`${m.name} пробивает броню.`);if(t.shield==='pavise')s.push('Павеза почти не пропускает стрелы, но тяжёлая.');if(m.shieldBreak)s.push('Хорошо пробивает щиты.');
- const S=statsOf(t);if(S.kg>20)s.push('Тяжело экипирован: медленно ходит и замахивается.');return s.join(' ');}
+ const S=statsOf(t);if(S.kg>20)s.push('Тяжело экипирован: медленно ходит и замахивается.');return s.map(Lx).join(' ');}
 function renderArmory(){
  const L=$('tplList');L.innerHTML='';
  myTplsEdit.forEach((t,i)=>{const d=document.createElement('div');d.className='tpl'+(i===curTpl?' sel':'');const b=document.createElement('b');b.textContent=t.name;const s=document.createElement('span');s.textContent=`${statsOf(t).cost} оч. · ${WEAPONS[t.main].name.toLowerCase()}`;d.append(b,s);d.onclick=()=>{curTpl=i;renderArmory();};L.appendChild(d);});
@@ -2405,6 +2519,7 @@ function loop(now){
  render();requestAnimationFrame(loop);
 }
 loadArmory();show('menu');turnStatus();
+applyLang();for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>setLang(b.dataset.lang);
 requestAnimationFrame(loop);
 }
 </script>
